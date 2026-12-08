@@ -1,0 +1,215 @@
+﻿<UserControl x:Class="MasazniStudioS.Views.RezervaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI"
+             Language="cs-CZ">
+
+    <UserControl.Resources>
+
+        <!-- Vzhled textových polí -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,5,0,12"/>
+            <Setter Property="BorderBrush" Value="#A8B5A2"/>
+        </Style>
+
+        <!-- Vzhled rozbalovacích seznamů -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,5,0,12"/>
+        </Style>
+
+        <!-- Společný vzhled tlačítek -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#A8B5A2"/>
+            <Setter Property="Foreground" Value="#3E5145"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Margin="30">
+
+            <TextBlock Text="Rezervace"
+                       FontSize="30"
+                       FontWeight="Light"
+                       Foreground="#3E5145"/>
+
+            <TextBlock Text="Evidence zákazníků a termínů masáží"
+                       Foreground="#697369"
+                       Margin="0,5,0,20"/>
+
+            <!-- Tabulka rezervací načítaných z databáze -->
+            <DataGrid ItemsSource="{Binding Rezervace}"
+                      SelectedItem="{Binding VybranaRezervace}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      HeadersVisibility="Column"
+                      Background="#FDFBF7"
+                      AlternatingRowBackground="#F5F1E8"
+                      Height="180">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="ID"
+                        Binding="{Binding IdRezervace}"
+                        Width="40"/>
+
+                    <DataGridTextColumn Header="Jméno"
+                        Binding="{Binding JmenoZakaznika}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Příjmení"
+                        Binding="{Binding PrijmeniZakaznika}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Termín"
+                        Binding="{Binding DatumCasZacatku,
+                        StringFormat='dd.MM.yyyy HH:mm'}"
+                        Width="150"/>
+
+                    <DataGridTextColumn Header="Cena"
+                        Binding="{Binding KonecnaCena}"
+                        Width="70"/>
+
+                    <DataGridTextColumn Header="Stav"
+                        Binding="{Binding Stav}"
+                        Width="100"/>
+
+                </DataGrid.Columns>
+
+            </DataGrid>
+
+            <!-- Formulář pro zadávání údajů -->
+            <Border Background="#FDFBF7"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,20">
+
+                <StackPanel>
+
+                    <TextBlock Text="Detail rezervace"
+                               FontSize="20"
+                               Foreground="#3E5145"
+                               Margin="0,0,0,15"/>
+
+                    <!-- Výběr služby z databáze -->
+                    <TextBlock Text="Služba"/>
+
+                    <ComboBox ItemsSource="{Binding Sluzby}"
+                              DisplayMemberPath="Nazev"
+                              SelectedValuePath="IdSluzby"
+                              SelectedValue="{Binding VybranaRezervace.IdSluzby}"/>
+
+                    <!-- Výběr maséra z databáze -->
+                    <TextBlock Text="Masér"/>
+
+                    <ComboBox ItemsSource="{Binding Maseri}"
+                              DisplayMemberPath="Prijmeni"
+                              SelectedValuePath="IdMasera"
+                              SelectedValue="{Binding VybranaRezervace.IdMasera}"/>
+
+                    <TextBlock Text="Jméno zákazníka"/>
+
+                    <TextBox MaxLength="50"
+                        Text="{Binding VybranaRezervace.JmenoZakaznika,
+                        UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Příjmení zákazníka"/>
+
+                    <TextBox MaxLength="50"
+                        Text="{Binding VybranaRezervace.PrijmeniZakaznika,
+                        UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Telefon"/>
+
+                    <TextBox MaxLength="30"
+                        Text="{Binding VybranaRezervace.TelefonZakaznika,
+                        UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="E-mail"/>
+
+                    <TextBox MaxLength="150"
+                        Text="{Binding VybranaRezervace.EmailZakaznika,
+                        UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Datum a čas (např. 10.12.2026 09:00)"/>
+
+                    <TextBox x:Name="PoleTerminu"
+                        Text="{Binding VybranaRezervace.DatumCasZacatku,
+                        StringFormat='dd.MM.yyyy HH:mm',
+                        UpdateSourceTrigger=PropertyChanged,
+                        ValidatesOnExceptions=True}"/>
+
+                    <TextBlock Text="Konečná cena v Kč"/>
+
+                    <TextBox x:Name="PoleCeny"
+                        Text="{Binding VybranaRezervace.KonecnaCena,
+                        UpdateSourceTrigger=PropertyChanged,
+                        ValidatesOnExceptions=True}"/>
+
+                    <!-- Povolené stavy rezervace -->
+                    <TextBlock Text="Stav rezervace"/>
+
+                    <ComboBox ItemsSource="{Binding Stavy}"
+                              SelectedItem="{Binding VybranaRezervace.Stav}"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Tlačítka propojená s ViewModelem -->
+            <StackPanel Orientation="Horizontal">
+
+                <Button Content="Přidat rezervaci"
+                        Command="{Binding PridatCommand}"/>
+
+                <Button Content="Uložit změny"
+                        Command="{Binding UlozitCommand}">
+
+                    <Button.Style>
+
+                        <Style TargetType="Button"
+                               BasedOn="{StaticResource {x:Type Button}}">
+
+                            <!-- Neplatný termín nebo cena zabrání uložení -->
+                            <Style.Triggers>
+
+                                <DataTrigger
+                                    Binding="{Binding ElementName=PoleTerminu,
+                                    Path=(Validation.HasError)}"
+                                    Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+
+                                <DataTrigger
+                                    Binding="{Binding ElementName=PoleCeny,
+                                    Path=(Validation.HasError)}"
+                                    Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+
+                            </Style.Triggers>
+
+                        </Style>
+
+                    </Button.Style>
+
+                </Button>
+
+                <Button Content="Vrátit změny"
+                        Command="{Binding VratitCommand}"/>
+
+            </StackPanel>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</UserControl>

@@ -1,0 +1,140 @@
+﻿<UserControl x:Class="MasazniStudioS.Views.MaseriView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+
+        <!-- Vzhled textových polí -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderBrush" Value="#A8B5A2"/>
+            <Setter Property="Margin" Value="0,5,0,12"/>
+        </Style>
+
+        <!-- Vzhled tlačítek -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#A8B5A2"/>
+            <Setter Property="Foreground" Value="#3E5145"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Margin="30">
+
+            <TextBlock Text="Maséři"
+                       FontSize="30"
+                       FontWeight="Light"
+                       Foreground="#3E5145"/>
+
+            <TextBlock Text="Evidence masérů a jejich kontaktních údajů"
+                       FontSize="14"
+                       Foreground="#697369"
+                       Margin="0,5,0,20"/>
+
+            <!-- Tabulka všech masérů -->
+            <DataGrid ItemsSource="{Binding Maseri}"
+                      SelectedItem="{Binding VybranyMaser, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      HeadersVisibility="Column"
+                      Background="#FDFBF7"
+                      BorderBrush="#DED3C1"
+                      AlternatingRowBackground="#F5F1E8"
+                      Height="200">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="ID"
+                        Binding="{Binding IdMasera}"
+                        Width="45"/>
+
+                    <DataGridTextColumn Header="Jméno"
+                        Binding="{Binding Jmeno}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Příjmení"
+                        Binding="{Binding Prijmeni}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Telefon"
+                        Binding="{Binding Telefon}"
+                        Width="130"/>
+
+                    <DataGridTextColumn Header="E-mail"
+                        Binding="{Binding Email}"
+                        Width="2*"/>
+
+                </DataGrid.Columns>
+
+            </DataGrid>
+
+            <!-- Detail vybraného maséra -->
+            <Border Background="#FDFBF7"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,20,0,20">
+
+                <StackPanel>
+
+                    <TextBlock Text="Detail maséra"
+                               FontSize="20"
+                               Foreground="#3E5145"
+                               Margin="0,0,0,15"/>
+
+                    <TextBlock Text="Jméno"/>
+
+                    <TextBox MaxLength="50"
+                             Text="{Binding VybranyMaser.Jmeno,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Příjmení"/>
+
+                    <TextBox MaxLength="50"
+                             Text="{Binding VybranyMaser.Prijmeni,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Telefon"/>
+
+                    <TextBox MaxLength="30"
+                             Text="{Binding VybranyMaser.Telefon,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="E-mail"/>
+
+                    <TextBox MaxLength="150"
+                             Text="{Binding VybranyMaser.Email,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Příkazy z ViewModelu -->
+            <StackPanel Orientation="Horizontal">
+
+                <Button Content="Přidat maséra"
+                        Command="{Binding PridatCommand}"/>
+
+                <Button Content="Uložit změny"
+                        Command="{Binding UlozitCommand}"/>
+
+                <Button Content="Vrátit změny"
+                        Command="{Binding VratitCommand}"/>
+
+            </StackPanel>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</UserControl>
