@@ -69,46 +69,31 @@ namespace DataEntity.Migrations
                     b.Property<int>("DelkaRezervace")
                         .HasColumnType("int");
 
-                    b.Property<string>("EmailZakaznika")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<int>("IdMasera")
                         .HasColumnType("int");
 
                     b.Property<int>("IdSluzby")
                         .HasColumnType("int");
 
-                    b.Property<string>("JmenoZakaznika")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<int>("IdZakaznika")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("KonecnaCena")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
-
-                    b.Property<string>("PrijmeniZakaznika")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Stav")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("TelefonZakaznika")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
                     b.HasKey("IdRezervace");
 
                     b.HasIndex("IdMasera");
 
                     b.HasIndex("IdSluzby");
+
+                    b.HasIndex("IdZakaznika");
 
                     b.ToTable("Rezervace");
                 });
@@ -142,6 +127,39 @@ namespace DataEntity.Migrations
                     b.ToTable("Sluzby");
                 });
 
+            modelBuilder.Entity("DataEntity.Entities.Zakaznik", b =>
+                {
+                    b.Property<int>("IdZakaznika")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdZakaznika"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Jmeno")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Prijmeni")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("IdZakaznika");
+
+                    b.ToTable("Zakaznici");
+                });
+
             modelBuilder.Entity("DataEntity.Entities.Rezervace", b =>
                 {
                     b.HasOne("DataEntity.Entities.Maser", "Maser")
@@ -156,9 +174,17 @@ namespace DataEntity.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("DataEntity.Entities.Zakaznik", "Zakaznik")
+                        .WithMany()
+                        .HasForeignKey("IdZakaznika")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Maser");
 
                     b.Navigation("Sluzba");
+
+                    b.Navigation("Zakaznik");
                 });
 #pragma warning restore 612, 618
         }

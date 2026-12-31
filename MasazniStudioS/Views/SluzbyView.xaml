@@ -1,7 +1,8 @@
 ﻿<UserControl x:Class="MasazniStudioS.Views.SluzbyView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             FontFamily="Segoe UI">
+             FontFamily="Segoe UI"
+             Language="cs-CZ">
 
     <UserControl.Resources>
 
@@ -27,7 +28,7 @@
             <Setter Property="Background" Value="#A8B5A2"/>
             <Setter Property="Foreground" Value="#3E5145"/>
             <Setter Property="Padding" Value="15,10"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Margin" Value="0,0,10,5"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
@@ -38,6 +39,7 @@
 
         <StackPanel Margin="30">
 
+            <!-- Nadpis formuláře -->
             <TextBlock Text="Služby"
                        FontSize="30"
                        FontWeight="Light"
@@ -48,11 +50,12 @@
                        Foreground="#697369"
                        Margin="0,5,0,20"/>
 
-            <!-- Tabulka načítá služby z ViewModelu -->
+            <!-- Tabulka všech služeb -->
             <DataGrid ItemsSource="{Binding Sluzby}"
                       SelectedItem="{Binding VybranaSluzba, Mode=TwoWay}"
                       AutoGenerateColumns="False"
                       CanUserAddRows="False"
+                      CanUserDeleteRows="False"
                       IsReadOnly="True"
                       SelectionMode="Single"
                       HeadersVisibility="Column"
@@ -83,7 +86,7 @@
 
             </DataGrid>
 
-            <!-- Formulář pro úpravu vybrané služby -->
+            <!-- Detail vybrané služby -->
             <Border Background="#FDFBF7"
                     CornerRadius="10"
                     Padding="20"
@@ -96,16 +99,19 @@
                                Foreground="#3E5145"
                                Margin="0,0,0,15"/>
 
+                    <!-- Název služby -->
                     <TextBlock Text="Název služby"/>
 
                     <TextBox Text="{Binding VybranaSluzba.Nazev,
                                     UpdateSourceTrigger=PropertyChanged}"/>
 
+                    <!-- Popis služby -->
                     <TextBlock Text="Popis"/>
 
                     <TextBox Text="{Binding VybranaSluzba.Popis,
                                     UpdateSourceTrigger=PropertyChanged}"/>
 
+                    <!-- Délka trvání služby -->
                     <TextBlock Text="Délka trvání v minutách"/>
 
                     <TextBox x:Name="PoleDelka"
@@ -113,6 +119,7 @@
                                     UpdateSourceTrigger=PropertyChanged,
                                     ValidatesOnExceptions=True}"/>
 
+                    <!-- Cena služby -->
                     <TextBlock Text="Cena v Kč"/>
 
                     <TextBox x:Name="PoleCena"
@@ -124,39 +131,66 @@
 
             </Border>
 
-            <!-- Tlačítka využívají příkazy z ViewModelu -->
-            <StackPanel Orientation="Horizontal">
+            <!-- Tlačítka pro práci se službami -->
+            <WrapPanel Orientation="Horizontal">
 
+                <WrapPanel.Resources>
+
+                    <!-- Kontrola neplatných vstupů -->
+                    <Style x:Key="KontrolaVstupu"
+                           TargetType="Button"
+                           BasedOn="{StaticResource {x:Type Button}}">
+
+                        <Style.Triggers>
+
+                            <!-- Kontrola délky služby -->
+                            <DataTrigger Binding="{Binding ElementName=PoleDelka,
+                                         Path=(Validation.HasError)}"
+                                         Value="True">
+
+                                <Setter Property="IsEnabled"
+                                        Value="False"/>
+
+                            </DataTrigger>
+
+                            <!-- Kontrola ceny služby -->
+                            <DataTrigger Binding="{Binding ElementName=PoleCena,
+                                         Path=(Validation.HasError)}"
+                                         Value="True">
+
+                                <Setter Property="IsEnabled"
+                                        Value="False"/>
+
+                            </DataTrigger>
+
+                        </Style.Triggers>
+
+                    </Style>
+
+                </WrapPanel.Resources>
+
+                <!-- Přidání nové služby -->
                 <Button Content="Přidat službu"
                         Command="{Binding PridatCommand}"/>
 
+                <!-- Uložení změn -->
                 <Button Content="Uložit změny"
-                        Command="{Binding UlozitCommand}">
+                        Command="{Binding UlozitCommand}"
+                        Style="{StaticResource KontrolaVstupu}"/>
 
-                    <Button.Style>
-                        <Style TargetType="Button"
-                               BasedOn="{StaticResource {x:Type Button}}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ElementName=PoleDelka,
-                                             Path=(Validation.HasError)}"
-                                             Value="True">
-                                    <Setter Property="IsEnabled" Value="False"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding ElementName=PoleCena,
-                                             Path=(Validation.HasError)}"
-                                             Value="True">
-                                    <Setter Property="IsEnabled" Value="False"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-
-                </Button>
-
+                <!-- Vrácení neuložených změn -->
                 <Button Content="Vrátit změny"
                         Command="{Binding VratitCommand}"/>
 
-            </StackPanel>
+                <!-- Smazání vybrané služby -->
+                <Button Content="Smazat službu"
+                        Command="{Binding SmazatCommand}"
+                        Style="{StaticResource KontrolaVstupu}"
+                        Background="#D9B3AB"
+                        Foreground="#743F38"
+                        ToolTip="Smazat lze pouze službu bez rezervací."/>
+
+            </WrapPanel>
 
         </StackPanel>
 

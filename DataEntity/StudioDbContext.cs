@@ -10,6 +10,7 @@ namespace DataEntity
         public DbSet<Sluzba> Sluzby { get; set; }
         public DbSet<Maser> Maseri { get; set; }
         public DbSet<Rezervace> Rezervace { get; set; }
+        public DbSet<Zakaznik> Zakaznici { get; set; }
 
         // Nastavení připojení k databázi.
         protected override void OnConfiguring(
@@ -17,7 +18,7 @@ namespace DataEntity
         {
             optionsBuilder.UseSqlServer(
                 @"Server=(localdb)\MSSQLLocalDB;" +
-                "Database=MasazniStudioDB;" +
+                "Database=MasazniStudioDB2;" +
                 "Trusted_Connection=True;");
         }
 
@@ -49,6 +50,13 @@ namespace DataEntity
                 .HasOne(r => r.Maser)
                 .WithMany()
                 .HasForeignKey(r => r.IdMasera)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Jeden zákazník může mít více rezervací.
+            modelBuilder.Entity<Rezervace>()
+                .HasOne(r => r.Zakaznik)
+                .WithMany()
+                .HasForeignKey(r => r.IdZakaznika)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

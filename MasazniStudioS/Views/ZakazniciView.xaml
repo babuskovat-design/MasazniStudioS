@@ -1,0 +1,237 @@
+﻿<UserControl x:Class="MasazniStudioS.Views.ZakazniciView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI"
+             Language="cs-CZ">
+
+    <UserControl.Resources>
+
+        <!-- Vzhled textových polí -->
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderBrush" Value="#A8B5A2"/>
+            <Setter Property="Margin" Value="0,5,0,12"/>
+        </Style>
+
+        <!-- Společný vzhled tlačítek -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#A8B5A2"/>
+            <Setter Property="Foreground" Value="#3E5145"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="0,0,10,5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Margin="30">
+
+            <!-- Nadpis formuláře -->
+            <TextBlock Text="Zákazníci"
+                       FontSize="30"
+                       FontWeight="Light"
+                       Foreground="#3E5145"/>
+
+            <TextBlock Text="Evidence zákazníků a jejich kontaktních údajů"
+                       FontSize="14"
+                       Foreground="#697369"
+                       Margin="0,5,0,20"/>
+
+            <!-- Tabulka všech zákazníků -->
+            <DataGrid ItemsSource="{Binding Zakaznici}"
+                      SelectedItem="{Binding VybranyZakaznik, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      HeadersVisibility="Column"
+                      Background="#FDFBF7"
+                      BorderBrush="#DED3C1"
+                      AlternatingRowBackground="#F5F1E8"
+                      Height="200">
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="ID"
+                        Binding="{Binding IdZakaznika}"
+                        Width="45"/>
+
+                    <DataGridTextColumn Header="Jméno"
+                        Binding="{Binding Jmeno}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Příjmení"
+                        Binding="{Binding Prijmeni}"
+                        Width="*"/>
+
+                    <DataGridTextColumn Header="Telefon"
+                        Binding="{Binding Telefon}"
+                        Width="130"/>
+
+                    <DataGridTextColumn Header="E-mail"
+                        Binding="{Binding Email}"
+                        Width="2*"/>
+
+                </DataGrid.Columns>
+
+            </DataGrid>
+
+            <!-- Detail vybraného zákazníka -->
+            <Border Background="#FDFBF7"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,20,0,20">
+
+                <StackPanel>
+
+                    <TextBlock Text="Detail zákazníka"
+                               FontSize="20"
+                               Foreground="#3E5145"
+                               Margin="0,0,0,15"/>
+
+                    <!-- Jméno zákazníka -->
+                    <TextBlock Text="Jméno"/>
+
+                    <TextBox MaxLength="50"
+                             Text="{Binding VybranyZakaznik.Jmeno,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Příjmení zákazníka -->
+                    <TextBlock Text="Příjmení"/>
+
+                    <TextBox MaxLength="50"
+                             Text="{Binding VybranyZakaznik.Prijmeni,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Telefon zákazníka -->
+                    <TextBlock Text="Telefon"/>
+
+                    <TextBox MaxLength="30"
+                             Text="{Binding VybranyZakaznik.Telefon,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- E-mail zákazníka -->
+                    <TextBlock Text="E-mail"/>
+
+                    <TextBox MaxLength="150"
+                             Text="{Binding VybranyZakaznik.Email,
+                             UpdateSourceTrigger=PropertyChanged}"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Tlačítka pro práci se zákazníky -->
+            <WrapPanel Orientation="Horizontal">
+
+                <Button Content="Přidat zákazníka"
+                        Command="{Binding PridatCommand}"/>
+
+                <Button Content="Uložit změny"
+                        Command="{Binding UlozitCommand}"/>
+
+                <Button Content="Vrátit změny"
+                        Command="{Binding VratitCommand}"/>
+
+                <!-- Smazání zákazníka -->
+                <Button Content="Smazat zákazníka"
+                        Command="{Binding SmazatCommand}"
+                        Background="#D9B3AB"
+                        Foreground="#743F38"
+                        ToolTip="Smazat lze pouze zákazníka bez rezervací."/>
+
+            </WrapPanel>
+
+            <!-- Historie rezervací vybraného zákazníka -->
+            <Border Background="#FDFBF7"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,25,0,0">
+
+                <StackPanel>
+
+                    <TextBlock Text="Historie rezervací zákazníka"
+                               FontSize="20"
+                               Foreground="#3E5145"
+                               Margin="0,0,0,5"/>
+
+                    <TextBlock Text="Přehled všech rezervací vybraného zákazníka"
+                               FontSize="13"
+                               Foreground="#697369"
+                               Margin="0,0,0,15"/>
+
+                    <!-- Tabulka historie rezervací -->
+                    <DataGrid ItemsSource="{Binding HistorieRezervaci}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              Background="#FDFBF7"
+                              BorderBrush="#DED3C1"
+                              AlternatingRowBackground="#F5F1E8"
+                              Height="200">
+
+                        <DataGrid.Columns>
+
+                            <DataGridTextColumn Header="Datum a čas"
+                                Binding="{Binding DatumCasZacatku,
+                                StringFormat='dd.MM.yyyy HH:mm'}"
+                                Width="135"/>
+
+                            <DataGridTextColumn Header="Služba"
+                                Binding="{Binding Sluzba.Nazev}"
+                                Width="*"/>
+
+                            <DataGridTextColumn Header="Masér"
+                                Binding="{Binding Maser.Prijmeni}"
+                                Width="100"/>
+
+                            <DataGridTextColumn Header="Délka (min)"
+                                Binding="{Binding DelkaRezervace}"
+                                Width="80"/>
+
+                            <DataGridTextColumn Header="Cena (Kč)"
+                                Binding="{Binding KonecnaCena,
+                                StringFormat=N2}"
+                                Width="85"/>
+
+                            <DataGridTextColumn Header="Stav"
+                                Binding="{Binding Stav}"
+                                Width="100"/>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+                    <!-- Celkový počet rezervací zákazníka -->
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,12,0,0">
+
+                        <TextBlock Text="Celkový počet rezervací: "
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="#3E5145"/>
+
+                        <TextBlock Text="{Binding HistorieRezervaci.Count}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="#3E5145"/>
+
+                    </StackPanel>
+
+                </StackPanel>
+
+            </Border>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</UserControl>

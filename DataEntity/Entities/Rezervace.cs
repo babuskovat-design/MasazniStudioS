@@ -22,24 +22,11 @@ namespace DataEntity.Entities
         [ForeignKey(nameof(IdMasera))]
         public Maser Maser { get; set; } = null!;
 
-        // Kontaktní údaje zákazníka.
-        [Required(ErrorMessage = "Zadejte jméno zákazníka.")]
-        [MaxLength(50)]
-        public string JmenoZakaznika { get; set; } = string.Empty;
+        // Cizí klíč - propojení s tabulkou zákazníků.
+        public int IdZakaznika { get; set; }
 
-        [Required(ErrorMessage = "Zadejte příjmení zákazníka.")]
-        [MaxLength(50)]
-        public string PrijmeniZakaznika { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Zadejte telefon.")]
-        [Phone(ErrorMessage = "Neplatné telefonní číslo.")]
-        [MaxLength(30)]
-        public string TelefonZakaznika { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Zadejte e-mail.")]
-        [EmailAddress(ErrorMessage = "Neplatný e-mail.")]
-        [MaxLength(150)]
-        public string EmailZakaznika { get; set; } = string.Empty;
+        [ForeignKey(nameof(IdZakaznika))]
+        public Zakaznik Zakaznik { get; set; } = null!;
 
         // Datum a čas začátku rezervace.
         public DateTime DatumCasZacatku { get; set; } = DateTime.Now;

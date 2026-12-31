@@ -35,6 +35,7 @@
 
         <StackPanel Margin="30">
 
+            <!-- Nadpis formuláře -->
             <TextBlock Text="Rezervace"
                        FontSize="30"
                        FontWeight="Light"
@@ -46,10 +47,11 @@
 
             <!-- Tabulka rezervací načítaných z databáze -->
             <DataGrid ItemsSource="{Binding Rezervace}"
-                      SelectedItem="{Binding VybranaRezervace}"
+                      SelectedItem="{Binding VybranaRezervace, Mode=TwoWay}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       CanUserAddRows="False"
+                      SelectionMode="Single"
                       HeadersVisibility="Column"
                       Background="#FDFBF7"
                       AlternatingRowBackground="#F5F1E8"
@@ -62,11 +64,11 @@
                         Width="40"/>
 
                     <DataGridTextColumn Header="Jméno"
-                        Binding="{Binding JmenoZakaznika}"
+                        Binding="{Binding Zakaznik.Jmeno}"
                         Width="*"/>
 
                     <DataGridTextColumn Header="Příjmení"
-                        Binding="{Binding PrijmeniZakaznika}"
+                        Binding="{Binding Zakaznik.Prijmeni}"
                         Width="*"/>
 
                     <DataGridTextColumn Header="Termín"
@@ -74,9 +76,10 @@
                         StringFormat='dd.MM.yyyy HH:mm'}"
                         Width="150"/>
 
-                    <DataGridTextColumn Header="Cena"
-                        Binding="{Binding KonecnaCena}"
-                        Width="70"/>
+                    <DataGridTextColumn Header="Cena (Kč)"
+                        Binding="{Binding KonecnaCena,
+                        StringFormat=N2}"
+                        Width="90"/>
 
                     <DataGridTextColumn Header="Stav"
                         Binding="{Binding Stav}"
@@ -86,7 +89,7 @@
 
             </DataGrid>
 
-            <!-- Formulář pro zadávání údajů -->
+            <!-- Detail vybrané rezervace -->
             <Border Background="#FDFBF7"
                     CornerRadius="10"
                     Padding="20"
@@ -99,13 +102,80 @@
                                Foreground="#3E5145"
                                Margin="0,0,0,15"/>
 
+                    <!-- Výběr zákazníka z databáze -->
+                    <TextBlock Text="Zákazník"/>
+
+                    <ComboBox ItemsSource="{Binding Zakaznici}"
+                              SelectedValuePath="IdZakaznika"
+                              SelectedValue="{Binding VybranaRezervace.IdZakaznika,
+                              Mode=TwoWay}"
+                              IsSynchronizedWithCurrentItem="False"
+                              TextSearch.TextPath="Prijmeni"
+                              IsTextSearchEnabled="True">
+
+                        <ComboBox.ItemTemplate>
+
+                            <DataTemplate>
+
+                                <TextBlock>
+                                    <Run Text="{Binding Prijmeni, Mode=OneWay}"/>
+                                    <Run Text=" "/>
+                                    <Run Text="{Binding Jmeno, Mode=OneWay}"/>
+                                    <Run Text="  •  "/>
+                                    <Run Text="{Binding Telefon, Mode=OneWay}"/>
+                                    <Run Text="  •  ID "/>
+                                    <Run Text="{Binding IdZakaznika, Mode=OneWay}"/>
+                                </TextBlock>
+
+                            </DataTemplate>
+
+                        </ComboBox.ItemTemplate>
+
+                    </ComboBox>
+
                     <!-- Výběr služby z databáze -->
                     <TextBlock Text="Služba"/>
 
                     <ComboBox ItemsSource="{Binding Sluzby}"
                               DisplayMemberPath="Nazev"
                               SelectedValuePath="IdSluzby"
-                              SelectedValue="{Binding VybranaRezervace.IdSluzby}"/>
+                              SelectedValue="{Binding VybraneIdSluzby,
+                              Mode=TwoWay,
+                              UpdateSourceTrigger=PropertyChanged}">
+
+                        <ComboBox.Style>
+
+                            <Style TargetType="ComboBox"
+                                   BasedOn="{StaticResource {x:Type ComboBox}}">
+
+                                <!-- Službu lze měnit u nové rezervace -->
+                                <Setter Property="IsEnabled" Value="False"/>
+
+                                <Style.Triggers>
+
+                                    <DataTrigger Binding="{Binding VybranaRezervace.IdRezervace}"
+                                                 Value="0">
+
+                                        <Setter Property="IsEnabled"
+                                                Value="True"/>
+
+                                    </DataTrigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+
+                        </ComboBox.Style>
+
+                    </ComboBox>
+
+                    <!-- Automaticky načtená délka masáže -->
+                    <TextBlock Text="Délka masáže (minuty)"/>
+
+                    <TextBox Text="{Binding DelkaRezervace, Mode=OneWay}"
+                             IsReadOnly="True"
+                             Background="#F5F1E8"
+                             Foreground="#3E5145"/>
 
                     <!-- Výběr maséra z databáze -->
                     <TextBlock Text="Masér"/>
@@ -115,44 +185,23 @@
                               SelectedValuePath="IdMasera"
                               SelectedValue="{Binding VybranaRezervace.IdMasera}"/>
 
-                    <TextBlock Text="Jméno zákazníka"/>
-
-                    <TextBox MaxLength="50"
-                        Text="{Binding VybranaRezervace.JmenoZakaznika,
-                        UpdateSourceTrigger=PropertyChanged}"/>
-
-                    <TextBlock Text="Příjmení zákazníka"/>
-
-                    <TextBox MaxLength="50"
-                        Text="{Binding VybranaRezervace.PrijmeniZakaznika,
-                        UpdateSourceTrigger=PropertyChanged}"/>
-
-                    <TextBlock Text="Telefon"/>
-
-                    <TextBox MaxLength="30"
-                        Text="{Binding VybranaRezervace.TelefonZakaznika,
-                        UpdateSourceTrigger=PropertyChanged}"/>
-
-                    <TextBlock Text="E-mail"/>
-
-                    <TextBox MaxLength="150"
-                        Text="{Binding VybranaRezervace.EmailZakaznika,
-                        UpdateSourceTrigger=PropertyChanged}"/>
-
+                    <!-- Datum a čas rezervace -->
                     <TextBlock Text="Datum a čas (např. 10.12.2026 09:00)"/>
 
                     <TextBox x:Name="PoleTerminu"
-                        Text="{Binding VybranaRezervace.DatumCasZacatku,
-                        StringFormat='dd.MM.yyyy HH:mm',
-                        UpdateSourceTrigger=PropertyChanged,
-                        ValidatesOnExceptions=True}"/>
+                             Text="{Binding VybranaRezervace.DatumCasZacatku,
+                             StringFormat='dd.MM.yyyy HH:mm',
+                             UpdateSourceTrigger=PropertyChanged,
+                             ValidatesOnExceptions=True}"/>
 
+                    <!-- Automaticky načtená cena s možností úpravy -->
                     <TextBlock Text="Konečná cena v Kč"/>
 
                     <TextBox x:Name="PoleCeny"
-                        Text="{Binding VybranaRezervace.KonecnaCena,
-                        UpdateSourceTrigger=PropertyChanged,
-                        ValidatesOnExceptions=True}"/>
+                             Text="{Binding KonecnaCena,
+                             Mode=TwoWay,
+                             UpdateSourceTrigger=PropertyChanged,
+                             ValidatesOnExceptions=True}"/>
 
                     <!-- Povolené stavy rezervace -->
                     <TextBlock Text="Stav rezervace"/>
@@ -164,7 +213,7 @@
 
             </Border>
 
-            <!-- Tlačítka propojená s ViewModelem -->
+            <!-- Tlačítka pro práci s rezervacemi -->
             <StackPanel Orientation="Horizontal">
 
                 <Button Content="Přidat rezervaci"
@@ -185,14 +234,20 @@
                                     Binding="{Binding ElementName=PoleTerminu,
                                     Path=(Validation.HasError)}"
                                     Value="True">
-                                    <Setter Property="IsEnabled" Value="False"/>
+
+                                    <Setter Property="IsEnabled"
+                                            Value="False"/>
+
                                 </DataTrigger>
 
                                 <DataTrigger
                                     Binding="{Binding ElementName=PoleCeny,
                                     Path=(Validation.HasError)}"
                                     Value="True">
-                                    <Setter Property="IsEnabled" Value="False"/>
+
+                                    <Setter Property="IsEnabled"
+                                            Value="False"/>
+
                                 </DataTrigger>
 
                             </Style.Triggers>
